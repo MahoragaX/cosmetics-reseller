@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Gestor de revenda de cosméticos - Controle de estoque, clientes e vendas">
+    <meta name="theme-color" content="#6B46C1">
+    <title>Gestor de Cosméticos</title>
+    
+    <!-- CSS -->
+    <link rel="stylesheet" href="css/reset.css">
+    <link rel="stylesheet" href="css/variables.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+    <!-- App Container -->
+    <div id="app" class="app">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1 class="header-title">💄 Gestor de Cosméticos</h1>
+                <div class="header-actions">
+                    <button id="syncBtn" class="btn-icon" title="Sincronizar">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 2.2"/>
+                        </svg>
+                    </button>
+                    <button id="menuBtn" class="btn-icon" title="Menu">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="3" y1="6" x2="21" y2="6"></line>
+                            <line x1="3" y1="12" x2="21" y2="12"></line>
+                            <line x1="3" y1="18" x2="21" y2="18"></line>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Home Screen -->
+            <section id="screen-home" class="screen active">
+                <div class="dashboard">
+                    <div class="dashboard-grid">
+                        <!-- Card: Total Vendido -->
+                        <div class="card card-primary">
+                            <div class="card-icon">📊</div>
+                            <div class="card-content">
+                                <p class="card-label">Total Vendido</p>
+                                <p class="card-value" id="totalSold">R$ 0,00</p>
+                            </div>
+                        </div>
+
+                        <!-- Card: Total Recebido -->
+                        <div class="card card-success">
+                            <div class="card-icon">💰</div>
+                            <div class="card-content">
+                                <p class="card-label">Total Recebido</p>
+                                <p class="card-value" id="totalReceived">R$ 0,00</p>
+                            </div>
+                        </div>
+
+                        <!-- Card: Pendente -->
+                        <div class="card card-warning">
+                            <div class="card-icon">⏳</div>
+                            <div class="card-content">
+                                <p class="card-label">Pendente</p>
+                                <p class="card-value" id="totalPending">R$ 0,00</p>
+                            </div>
+                        </div>
+
+                        <!-- Card: Produtos em Estoque -->
+                        <div class="card card-info">
+                            <div class="card-icon">📦</div>
+                            <div class="card-content">
+                                <p class="card-label">Produtos</p>
+                                <p class="card-value" id="totalProducts">0</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Actions -->
+                    <div class="quick-actions">
+                        <h2 class="section-title">Ações Rápidas</h2>
+                        <div class="actions-grid">
+                            <button class="btn btn-large btn-primary" data-screen="sales">
+                                🛒 Nova Venda
+                            </button>
+                            <button class="btn btn-large btn-secondary" data-screen="products">
+                                📦 Estoque
+                            </button>
+                            <button class="btn btn-large btn-secondary" data-screen="customers">
+                                👥 Clientes
+                            </button>
+                            <button class="btn btn-large btn-secondary" data-screen="financial">
+                                💳 Financeiro
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Low Stock Alert -->
+                    <div id="lowStockAlert" class="alert alert-warning" style="display: none;">
+                        <strong>⚠️ Alerta de Estoque</strong>
+                        <p id="lowStockMessage">Alguns produtos estão com estoque baixo</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Products Screen -->
+            <section id="screen-products" class="screen">
+                <div class="screen-header">
+                    <h2>Gestão de Estoque</h2>
+                    <button class="btn btn-primary btn-sm" data-action="add-product">
+                        ➕ Novo Produto
+                    </button>
+                </div>
+                <div class="search-bar">
+                    <input type="text" id="productSearch" placeholder="Buscar produto..." class="input-search">
+                </div>
+                <div id="productsList" class="products-list">
+                    <!-- Produtos serão renderizados aqui -->
+                </div>
+            </section>
+
+            <!-- Customers Screen -->
+            <section id="screen-customers" class="screen">
+                <div class="screen-header">
+                    <h2>Gestão de Clientes</h2>
+                    <button class="btn btn-primary btn-sm" data-action="add-customer">
+                        ➕ Novo Cliente
+                    </button>
+                </div>
+                <div class="search-bar">
+                    <input type="text" id="customerSearch" placeholder="Buscar cliente..." class="input-search">
+                </div>
+                <div id="customersList" class="customers-list">
+                    <!-- Clientes serão renderizados aqui -->
+                </div>
+            </section>
+
+            <!-- Sales Screen -->
+            <section id="screen-sales" class="screen">
+                <div class="screen-header">
+                    <h2>Nova Venda</h2>
+                </div>
+                <div class="sales-form">
+                    <!-- Cliente -->
+                    <div class="form-group">
+                        <label for="saleCustomer">Cliente</label>
+                        <select id="saleCustomer" class="input-select">
+                            <option value="">Selecione um cliente...</option>
+                        </select>
+                        <button class="btn btn-secondary btn-sm" data-action="quick-customer">
+                            ➕ Novo Cliente
+                        </button>
+                    </div>
+
+                    <!-- Adicionar Produtos -->
+                    <div class="form-group">
+                        <label for="saleProduct">Produto</label>
+                        <div class="product-selector">
+                            <select id="saleProduct" class="input-select">
+                                <option value="">Selecione um produto...</option>
+                            </select>
+                            <button class="btn btn-secondary btn-sm" data-action="scan-barcode">
+                                📷 Ler Código
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Quantidade -->
+                    <div class="form-group">
+                        <label for="saleQuantity">Quantidade</label>
+                        <input type="number" id="saleQuantity" class="input-text" value="1" min="1">
+                        <button class="btn btn-secondary btn-sm" data-action="add-to-cart">
+                            ➕ Adicionar
+                        </button>
+                    </div>
+
+                    <!-- Itens da Venda -->
+                    <div class="sale-items">
+                        <h3>Itens</h3>
+                        <div id="saleItemsList" class="items-list">
+                            <!-- Itens serão renderizados aqui -->
+                        </div>
+                    </div>
+
+                    <!-- Totais -->
+                    <div class="sale-totals">
+                        <div class="total-row">
+                            <span>Subtotal:</span>
+                            <span id="saleSubtotal">R$ 0,00</span>
+                        </div>
+                        <div class="total-row">
+                            <span>Desconto:</span>
+                            <input type="number" id="saleDiscount" class="input-number" value="0" min="0" step="0.01">
+                        </div>
+                        <div class="total-row total-main">
+                            <span>Total:</span>
+                            <span id="saleTotal">R$ 0,00</span>
+                        </div>
+                    </div>
+
+                    <!-- Tipo de Venda -->
+                    <div class="form-group">
+                        <label>Tipo de Venda</label>
+                        <div class="radio-group">
+                            <label class="radio-label">
+                                <input type="radio" name="saleType" value="paid" checked>
+                                À Vista
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" name="saleType" value="pending">
+                                Fiado
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Valor Pago (para vendas à vista) -->
+                    <div class="form-group" id="paidAmountGroup">
+                        <label for="salePaidAmount">Valor Pago</label>
+                        <input type="number" id="salePaidAmount" class="input-text" value="0" min="0" step="0.01">
+                    </div>
+
+                    <!-- Botões de Ação -->
+                    <div class="form-actions">
+                        <button class="btn btn-success btn-large" data-action="complete-sale">
+                            ✓ Confirmar Venda
+                        </button>
+                        <button class="btn btn-secondary btn-large" data-action="cancel-sale">
+                            ✗ Cancelar
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Financial Screen -->
+            <section id="screen-financial" class="screen">
+                <div class="screen-header">
+                    <h2>Controle Financeiro</h2>
+                </div>
+                
+                <div class="financial-dashboard">
+                    <!-- Resumo -->
+                    <div class="financial-summary">
+                        <div class="summary-card">
+                            <h3>Total Vendido</h3>
+                            <p class="summary-value" id="finTotalSold">R$ 0,00</p>
+                        </div>
+                        <div class="summary-card">
+                            <h3>Total Recebido</h3>
+                            <p class="summary-value" id="finTotalReceived">R$ 0,00</p>
+                        </div>
+                        <div class="summary-card">
+                            <h3>Pendente</h3>
+                            <p class="summary-value" id="finTotalPending">R$ 0,00</p>
+                        </div>
+                    </div>
+
+                    <!-- Vendas Pendentes -->
+                    <div class="pending-sales">
+                        <h3>Vendas Pendentes</h3>
+                        <div id="pendingSalesList" class="sales-list">
+                            <!-- Vendas pendentes serão renderizadas aqui -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Bottom Navigation -->
+        <nav class="bottom-nav">
+            <button class="nav-item active" data-screen="home">
+                <span class="nav-icon">🏠</span>
+                <span class="nav-label">Início</span>
+            </button>
+            <button class="nav-item" data-screen="products">
+                <span class="nav-icon">📦</span>
+                <span class="nav-label">Estoque</span>
+            </button>
+            <button class="nav-item" data-screen="sales">
+                <span class="nav-icon">🛒</span>
+                <span class="nav-label">Venda</span>
+            </button>
+            <button class="nav-item" data-screen="customers">
+                <span class="nav-icon">👥</span>
+                <span class="nav-label">Clientes</span>
+            </button>
+            <button class="nav-item" data-screen="financial">
+                <span class="nav-icon">💳</span>
+                <span class="nav-label">Financeiro</span>
+            </button>
+        </nav>
+    </div>
+
+    <!-- Modal Container -->
+    <div id="modalContainer" class="modal-container"></div>
+
+    <!-- Scripts -->
+    <script src="js/utils/format.js"></script>
+    <script src="js/utils/validation.js"></script>
+    <script src="js/utils/storage.js"></script>
+    <script src="js/db.js"></script>
+    <script src="js/modules/products.js"></script>
+    <script src="js/modules/customers.js"></script>
+    <script src="js/modules/sales.js"></script>
+    <script src="js/modules/payments.js"></script>
+    <script src="js/modules/barcode.js"></script>
+    <script src="js/ui/modal.js"></script>
+    <script src="js/ui/router.js"></script>
+    <script src="js/ui/screens.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
